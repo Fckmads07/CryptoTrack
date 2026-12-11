@@ -1,6 +1,6 @@
 import csv
 import os
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Path, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
@@ -43,7 +43,7 @@ def get_csv_data():
 
 
 @app.get("/items")
-async def read_items(search: str = ""):
+async def read_items(search: str = Query("", max_length=50)):
     """Retourner toutes les cryptos, avec recherche optionnelle par nom ou symbole."""
     data = get_csv_data()
     if data is None:
@@ -58,7 +58,7 @@ async def read_items(search: str = ""):
 
 
 @app.get("/items/{item_id}")
-async def read_item(item_id: str):
+async def read_item(item_id: str = Path(max_length=50)):
     """Retourner une seule crypto par son ID (ex: /items/bitcoin)."""
     data = get_csv_data()
     if data is None:
