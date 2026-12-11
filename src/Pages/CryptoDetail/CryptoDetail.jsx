@@ -18,7 +18,7 @@ export default function CryptoDetail() {
   useEffect(() => {
     const fetchDetail = async () => {
       try {
-        const res = await fetch(`${API_BASE}/items/${id}`);
+        const res = await fetch(`${API_BASE}/items/${encodeURIComponent(id)}`);
         if (!res.ok) throw new Error("Cryptomonnaie introuvable.");
         const data = await res.json();
         setCoin(data);

@@ -12,24 +12,28 @@ export default function CryptoList() {
 
   // Charger les cryptos depuis l'API FastAPI
   useEffect(() => {
+    let cancelled = false; // ignore une réponse arrivée après une nouvelle recherche
     const fetchCoins = async () => {
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch(`${API_BASE}/items?search=${search}`);
+        const res = await fetch(`${API_BASE}/items?search=${encodeURIComponent(search)}`);
         if (!res.ok) throw new Error("Lancez le serveur : python main.py");
         const data = await res.json();
-        setCoins(data);
+        if (!cancelled) setCoins(data);
       } catch (err) {
-        setError(err.message);
+        if (!cancelled) setError(err.message);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     // Attendre 300ms avant d'appeler l'API pour éviter trop de requêtes
     const timer = setTimeout(fetchCoins, 300);
-    return () => clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [search]); // Se relance chaque fois que search change
 
   return (
