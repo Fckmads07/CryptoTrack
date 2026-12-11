@@ -16,16 +16,37 @@ provenant d'une **API personnalisée**
 
 
 
-### Backend (FastAPI)
+## Installation et lancement
+
+Prérequis : Python 3.10+ et Node.js 20.19+ (requis par Vite 8).
+
+### 1. API (FastAPI) — terminal 1
 ```bash
+python -m venv .venv
+# Windows : .venv\Scripts\activate    macOS/Linux : source .venv/bin/activate
 pip install -r requirements.txt
 python main.py
 ```
+L'API tourne sur http://localhost:8000 (doc interactive : http://localhost:8000/docs).
 
-### Frontend (React)
+Routes :
+- `GET /items?search=btc` : liste des cryptos, filtrée par nom ou symbole (50 caractères max)
+- `GET /items/{id}` : une crypto (ex. `/items/bitcoin`), 404 si introuvable
+
+### 2. Frontend (React + Vite) — terminal 2
 ```bash
+cp .env.example .env   # VITE_API_BASE=http://localhost:8000
 npm install
 npm run dev
+```
+Ouvre http://localhost:5173. Le front n'est accepté par l'API (CORS) que depuis
+`http://localhost:5173` et le site Vercel ; pour une autre URL, ajoute-la à
+`ALLOWED_ORIGINS` dans `main.py`.
+
+### Autres commandes
+```bash
+npm run lint     # ESLint
+npm run build    # build de production dans dist/
 ```
 
 # commits
