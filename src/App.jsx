@@ -1,35 +1,47 @@
-// HashRouter au lieu de BrowserRouter : GitHub Pages ne sait pas reecrire
-// les URL cote serveur, donc /liste ou /crypto/bitcoin renverraient un 404
-// au reload. Avec HashRouter les routes deviennent /#/liste, /#/crypto/bitcoin
-// et tout est gere cote client -> zero 404.
-import { HashRouter, Routes, Route } from "react-router-dom";
-import { FavoritesProvider } from "./context/FavoritesContext";
-import Footer from "./Component/Footer/Footer";
-import Home from "./Pages/Home/Home";
-import CryptoList from "./Pages/CryptoList/CryptoList";
-import Favorites from "./Pages/Favorites/Favorites";
-import CryptoDetail from "./Pages/CryptoDetail/CryptoDetail";
-import "./App.css";
-import Header from "./Component/Header/Header";
+import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
+import { MarketProvider, useMarket } from './market'
+import Home from './pages/Home'
+import List from './pages/List'
+import Coin from './pages/Coin'
+
+function Status() {
+  const { coins, failed } = useMarket()
+  if (failed) return <p className="status bad" role="status">{coins.length ? 'Les prix ne se mettent plus à jour. Nouvel essai dans une minute.' : 'Les prix ne se chargent pas. Vérifie ta connexion ; la page réessaie chaque minute.'}</p>
+  if (!coins.length) return <p className="status" role="status">Chargement des prix…</p>
+  const demo = coins.filter((c) => !c.live).length
+  if (demo) return <p className="status bad" role="status">{demo === coins.length ? 'CoinGecko ne répond pas : les prix affichés sont des exemples, pas les vrais.' : `${demo} cryptos affichent un prix d'exemple, marqué « exemple ».`}</p>
+  return null
+}
+
+function Menu() {
+  const { favorites } = useMarket()
+  return (
+    <header>
+      <NavLink to="/" className="brand">CryptoTrack</NavLink>
+      <nav aria-label="Pages">
+        <NavLink to="/liste">Marché</NavLink>
+        <NavLink to="/favoris">Favoris{favorites.length > 0 && ` (${favorites.length})`}</NavLink>
+      </nav>
+    </header>
+  )
+}
 
 export default function App() {
   return (
-    <FavoritesProvider>
+    <MarketProvider>
       <HashRouter>
-        <div className="app-wrapper">
-          <Header />
-          <div className="app-content">
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/liste" element={<CryptoList />} />
-              <Route path="/favoris" element={<Favorites />} />
-              {/* Route dynamique : acces aux details via l'ID de la crypto */}
-              <Route path="/crypto/:id" element={<CryptoDetail />} />
-            </Routes>
-          </div>
-          <Footer />
-        </div>
+        <Menu />
+        <Status />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/liste" element={<List key="all" />} />
+          <Route path="/favoris" element={<List key="favorites" onlyFavorites />} />
+          <Route path="/crypto/:id" element={<Coin />} />
+        </Routes>
+        <footer>
+          Prix : <a href="https://www.coingecko.com">CoinGecko</a>, en dollars américains. Rien ici n'est un conseil financier. <a href="/api/docs">Documentation de l'API</a>
+        </footer>
       </HashRouter>
-    </FavoritesProvider>
-  );
+    </MarketProvider>
+  )
 }
